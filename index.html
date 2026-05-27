@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>국방규격 AI 대시보드</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d9e1ea;
+      --panel: #ffffff;
+      --bg: #f4f7fb;
+      --nav: #263443;
+      --nav-2: #33495d;
+      --teal: #0f8b8d;
+      --blue: #2b6cb0;
+      --green: #2f855a;
+      --amber: #b7791f;
+      --red: #c53030;
+      --steel: #5b6b7b;
+      --chip: #edf2f7;
+      --focus: #dbeafe;
+      --shadow: 0 8px 24px rgba(23, 32, 42, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Segoe UI", "Malgun Gothic", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: linear-gradient(180deg, var(--nav), var(--nav-2));
+      color: #fff;
+      padding: 22px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 4px 6px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #f7fafc;
+      color: var(--nav);
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.28;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: #cbd5e1;
+      font-size: 12px;
+    }
+
+    nav {
+      display: grid;
+      gap: 6px;
+      margin-top: 18px;
+    }
+
+    .nav-btn {
+      color: #eef4fa;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: rgba(255,255,255,.13);
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .title h2 {
+      margin: 0 0 5px;
+      font-size: 25px;
+    }
+
+    .title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .btn:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(300px, .8fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .search-panel,
+    .panel,
+    .metric,
+    .table-wrap,
+    .viewer,
+    .qa-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-panel {
+      padding: 18px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .search-input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 42px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 13px;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: var(--chip);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .panel {
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      padding: 14px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+    }
+
+    .metric .delta {
+      color: var(--green);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .72fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 420px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #e6f4f1;
+      color: #0f766e;
+      white-space: nowrap;
+    }
+
+    .tag.warn { background: #fef3c7; color: #92400e; }
+    .tag.danger { background: #fee2e2; color: #991b1b; }
+    .tag.info { background: #dbeafe; color: #1d4ed8; }
+    .tag.steel { background: #edf2f7; color: #334155; }
+
+    .tree {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .tree button {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+
+    .tree button.active {
+      background: var(--focus);
+      border-color: #93c5fd;
+    }
+
+    .viewer {
+      padding: 18px;
+      min-height: 360px;
+    }
+
+    .viewer h3 {
+      margin-top: 0;
+    }
+
+    .clause-path {
+      color: var(--blue);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .meta-list div {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 12px;
+    }
+
+    .bars {
+      display: grid;
+      gap: 11px;
+    }
+
+    .bar {
+      display: grid;
+      gap: 5px;
+    }
+
+    .bar label {
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 12px;
+      min-height: 84px;
+      position: relative;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .step span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .graph {
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(#eef2f7 1px, transparent 1px),
+        linear-gradient(90deg, #eef2f7 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .node {
+      position: absolute;
+      min-width: 94px;
+      max-width: 140px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .edge {
+      position: absolute;
+      height: 2px;
+      background: #94a3b8;
+      transform-origin: left center;
+    }
+
+    .diff {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .diff-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      min-height: 160px;
+      font-size: 13px;
+    }
+
+    .diff-box del {
+      background: #fee2e2;
+      color: #991b1b;
+      text-decoration: none;
+    }
+
+    .diff-box ins {
+      background: #dcfce7;
+      color: #166534;
+      text-decoration: none;
+    }
+
+    .qa-box {
+      padding: 16px;
+    }
+
+    .qa-answer {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      background: #eff6ff;
+      line-height: 1.65;
+    }
+
+    .layout-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hidden-mobile-label {
+      display: inline;
+    }
+
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+      }
+      nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .hero,
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .metrics,
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      main { padding: 14px; }
+      .topbar,
+      .search-row,
+      .diff {
+        grid-template-columns: 1fr;
+      }
+      .metrics,
+      .filters,
+      .meta-list,
+      nav {
+        grid-template-columns: 1fr;
+      }
+      .quick-actions {
+        justify-content: flex-start;
+      }
+      .hidden-mobile-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">MIL</div>
+        <div>
+          <h1>국방규격 AI 대시보드</h1>
+          <p>검색 · 비교 · 검증 · 영향도 분석</p>
+        </div>
+      </div>
+      <nav aria-label="주요 화면">
+        <button class="nav-btn active" data-section="search"><span class="nav-icon">⌕</span>통합검색</button>
+        <button class="nav-btn" data-section="spec"><span class="nav-icon">§</span>규격서 상세조회</button>
+        <button class="nav-btn" data-section="standard"><span class="nav-icon">STD</span>표준서 조회</button>
+        <button class="nav-btn" data-section="drawing"><span class="nav-icon">DWG</span>도면 조회</button>
+        <button class="nav-btn" data-section="bom"><span class="nav-icon">BOM</span>BOM 조회</button>
+        <button class="nav-btn" data-section="qar"><span class="nav-icon">QA</span>QAR 조회</button>
+        <button class="nav-btn" data-section="sw"><span class="nav-icon">SW</span>소프트웨어 기술자료</button>
+        <button class="nav-btn" data-section="revision"><span class="nav-icon">△</span>개정 이력 비교</button>
+        <button class="nav-btn" data-section="validation"><span class="nav-icon">!</span>작성 오류 검출</button>
+        <button class="nav-btn" data-section="impact"><span class="nav-icon">↔</span>영향도 분석</button>
+        <button class="nav-btn" data-section="qa"><span class="nav-icon">AI</span>AI 질의응답</button>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="title">
+          <h2 id="page-title">통합검색</h2>
+          <p id="page-subtitle">규격번호, 조항번호, 도면번호, ICS 코드, 부품번호, 약어를 한 번에 검색합니다.</p>
+        </div>
+        <div class="quick-actions">
+          <button class="btn" id="exportBtn">내보내기</button>
+          <button class="btn primary" id="runAiBtn">AI 분석 실행</button>
+        </div>
+      </div>
+
+      <section id="search" class="section active">
+        <div class="hero">
+          <div class="search-panel">
+            <div class="search-row">
+              <input class="search-input" id="globalSearch" placeholder="예: KDS 4005-1005, 1.9.3 약어, 도번 30000101, ICS 49.030.99">
+              <button class="btn primary" id="searchBtn">검색</button>
+            </div>
+            <div class="filters">
+              <select aria-label="문서구분">
+                <option>전체 문서</option>
+                <option>규격서</option>
+                <option>표준서</option>
+                <option>도면</option>
+                <option>QAR</option>
+                <option>BOM</option>
+                <option>소프트웨어 기술자료</option>
+              </select>
+              <select aria-label="작성기관">
+                <option>전체 작성기관</option>
+                <option>방위사업청</option>
+                <option>국방과학연구소</option>
+                <option>국방기술품질원</option>
+                <option>육군</option>
+                <option>해군</option>
+                <option>공군</option>
+              </select>
+              <select aria-label="공개등급">
+                <option>전체 공개등급</option>
+                <option>공개</option>
+                <option>비공개</option>
+                <option>비밀</option>
+              </select>
+              <select aria-label="검색방식">
+                <option>Hybrid BM25 + Vector</option>
+                <option>정확 일치</option>
+                <option>유사 조항</option>
+                <option>변경 영향</option>
+              </select>
+            </div>
+            <div class="chips">
+              <button class="chip">규격번호</button>
+              <button class="chip">조항번호</button>
+              <button class="chip">도면번호</button>
+              <button class="chip">ICS 코드</button>
+              <button class="chip">부품번호</button>
+              <button class="chip">QAR</button>
+              <button class="chip">약어</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>검색 최적화 구조</h3>
+            <div class="flow">
+              <div class="step"><strong>정규화</strong><span>KDS, KDC, ICS, 도번 패턴 인식</span></div>
+              <div class="step"><strong>BM25</strong><span>번호·키워드·기관명 정확 검색</span></div>
+              <div class="step"><strong>Vector</strong><span>유사 조항과 작성 규칙 탐색</span></div>
+              <div class="step"><strong>권한 필터</strong><span>공개등급·기관·사업 권한 적용</span></div>
+              <div class="step"><strong>RAG 답변</strong><span>근거 조항과 관련 문서 제시</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><span>색인 문서</span><strong>12,486</strong><div class="delta">규격·표준·기술자료</div></div>
+          <div class="metric"><span>조항 Chunk</span><strong>184,920</strong><div class="delta">조항 단위 검색</div></div>
+          <div class="metric"><span>연결 관계</span><strong>38,214</strong><div class="delta">규격-도면-BOM-QAR</div></div>
+          <div class="metric"><span>검증 규칙</span><strong>126</strong><div class="delta">작성 지침 기반</div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>문서구분</th><th>번호/조항</th><th>제목</th><th>핵심요약</th><th>중요도</th><th>영향도</th></tr>
+            </thead>
+            <tbody id="resultRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="spec" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>규격서 조항 트리</h3>
+            <div class="tree clause-tree">
+              <button class="active" data-clause="총칙">제1장 총칙</button>
+              <button data-clause="작성일반">제2장 1. 규격서 작성 일반 사항</button>
+              <button data-clause="약어">제2장 1.9.3 약어</button>
+              <button data-clause="인용">제2장 1.20 다른 문서의 인용</button>
+              <button data-clause="번호">제2장 2. 규격번호 및 군급분류번호</button>
+              <button data-clause="전산">제2장 6. 전산서식의 작성</button>
+            </div>
+          </div>
+          <div class="viewer" id="clauseViewer"></div>
+        </div>
+      </section>
+
+      <section id="standard" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>국방표준서 조회</h3>
+            <div class="layout-list">
+              <div class="mini-card"><strong>KDS STD-0000</strong><p>공학·기술 기준, 방법, 절차, 업무수행 요구사항을 결과물 관점으로 기술합니다.</p></div>
+              <div class="mini-card"><strong>준용 관계</strong><p>계약 요구사항, 약어, 표, 그림, 인용문서, 여백 등은 규격서 작성법 1.7~1.21을 준용합니다.</p></div>
+              <div class="mini-card"><strong>전산서식</strong><p>국방표준서 정보 A~U와 변경내역 A~J를 등록합니다.</p></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>표준서번호</th><th>명칭</th><th>ICS</th><th>작성기관</th><th>상태</th></tr></thead>
+              <tbody>
+                <tr><td>KDS STD-0000</td><td>표준 항목 작성 기준</td><td>95.020</td><td>방위사업청</td><td><span class="tag">유효</span></td></tr>
+                <tr><td>KDS STD-0142</td><td>공통 시험방법 표준</td><td>19.020</td><td>국방기술품질원</td><td><span class="tag info">검토</span></td></tr>
+                <tr><td>KDS STD-0218</td><td>기술문서 표현 표준</td><td>01.110</td><td>국방과학연구소</td><td><span class="tag warn">개정대상</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="drawing" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>도면 조회</h3>
+            <div class="graph">
+              <div class="edge" style="width:160px; left:190px; top:150px; transform:rotate(16deg);"></div>
+              <div class="edge" style="width:150px; left:360px; top:190px; transform:rotate(-24deg);"></div>
+              <div class="node" style="left:80px; top:115px;">KDS 4005-1005</div>
+              <div class="node" style="left:290px; top:155px;">도번 30000101</div>
+              <div class="node" style="left:515px; top:95px;">부품 A80001001</div>
+              <div class="node" style="left:500px; top:230px;">좌표 C5 변경</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>도면번호</th><th>좌표</th><th>연결 부품</th><th>관련 조항</th><th>위험</th></tr></thead>
+              <tbody>
+                <tr><td>30000101</td><td>C5</td><td>A80001001</td><td>4.1 재질</td><td><span class="tag danger">높음</span></td></tr>
+                <tr><td>Q87654321-2</td><td>B2</td><td>Q87654321-2</td><td>5.2.1.2</td><td><span class="tag warn">중간</span></td></tr>
+                <tr><td>SSP1234-1</td><td>D7</td><td>SSP1234-1</td><td>6. 약어</td><td><span class="tag">낮음</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="bom" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>BOM 영향 트리</h3>
+            <div class="tree">
+              <button class="active">완성품: 한국형전투차량(KMP-200K)</button>
+              <button>구성품: 발전기 조립체</button>
+              <button>부품: A80001001 / 부품관리번호 3712345678</button>
+              <button>대체부품: SSP1234-1</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>BOM 검증 요약</h3>
+            <div class="bars">
+              <div class="bar"><label>부품번호 유일성 <span>96%</span></label><div class="track"><div class="fill" style="width:96%"></div></div></div>
+              <div class="bar"><label>도면 연결성 <span>88%</span></label><div class="track"><div class="fill" style="width:88%"></div></div></div>
+              <div class="bar"><label>형상정보 완전성 <span>74%</span></label><div class="track"><div class="fill" style="width:74%"></div></div></div>
+              <div class="bar"><label>개정 영향 추적 <span>81%</span></label><div class="track"><div class="fill" style="width:81%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="qar" class="section">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>QAR</th><th>검사/시험 항목</th><th>관련 규격 조항</th><th>근거</th><th>검증 상태</th></tr></thead>
+            <tbody>
+              <tr><td>QAR-4005-01</td><td>재질 확인</td><td>4.1 재질</td><td>변경내역 F항</td><td><span class="tag warn">재검토</span></td></tr>
+              <tr><td>QAR-4005-02</td><td>치수 검사</td><td>5.2.1.2</td><td>도면 좌표 C5</td><td><span class="tag">정상</span></td></tr>
+              <tr><td>QAR-4005-03</td><td>포장 표지</td><td>포장제원표</td><td>KDC 0001-P4001</td><td><span class="tag info">대기</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sw" class="section">
+        <div class="grid-3">
+          <div class="panel"><h3>요구사항</h3><p>무기체계 소프트웨어 개발 및 관리 매뉴얼을 참조 문서로 연결하고, 규격서 요구사항과 SW 요구사항 ID를 매핑합니다.</p></div>
+          <div class="panel"><h3>형상항목</h3><p>소스, 빌드 산출물, 시험절차서, 릴리즈 노트를 형상관리 정보와 연결합니다.</p></div>
+          <div class="panel"><h3>변경 추적</h3><p>규격 개정이 SW 요구사항, 시험케이스, QAR 항목에 미치는 영향을 추적합니다.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>SW 기술자료</th><th>버전</th><th>연결 규격</th><th>형상항목</th><th>상태</th></tr></thead>
+            <tbody>
+              <tr><td>운용제어 SW 요구사항명세서</td><td>2.1.0</td><td>KDS 4005-1005</td><td>CI-SW-001</td><td><span class="tag warn">영향 검토</span></td></tr>
+              <tr><td>시험절차서</td><td>1.4.3</td><td>5장 검사 및 시험</td><td>CI-TEST-014</td><td><span class="tag">정상</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="revision" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>개정 전후 비교</h3>
+            <div class="diff">
+              <div class="diff-box"><strong>개정 전</strong><p><del>알루미늄으로 제작한다.</del></p><p>부품번호 A80001001 유지</p></div>
+              <div class="diff-box"><strong>개정 후</strong><p><ins>스테인리스로 제작한다.</ins></p><p>물리적·기능적 호환성 영향으로 신규 부품번호 검토 필요</p></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>개정 규칙</h3>
+            <div class="layout-list">
+              <div class="mini-card"><strong>전체 규격서 재작성</strong><p>개정내용만 표기하지 않고 1장~6장을 반영한 전체 규격서를 작성합니다.</p></div>
+              <div class="mini-card"><strong>번호 재부여</strong><p>문단, 그림, 표, 쪽 변동 시 순서에 맞게 번호를 다시 부여합니다.</p></div>
+              <div class="mini-card"><strong>부품번호 영향</strong><p>형태·기능·장착 특성 변경 시 새 부품번호와 상호 비교표가 필요합니다.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="validation" class="section">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>심각도</th><th>오류 유형</th><th>탐지 내용</th><th>근거 조항</th><th>수정 제안</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag danger">높음</span></td><td>필수 입력 누락</td><td>업체부품번호와 부품관리번호가 모두 비어 있음</td><td>전산서식 B항</td><td>둘 중 하나를 입력</td></tr>
+              <tr><td><span class="tag warn">중간</span></td><td>약어 정의 누락</td><td>NATO가 최초 사용 시 전체 단어와 함께 정의되지 않음</td><td>1.9.3 약어</td><td>한글명(Full Term, 약어) 형식 적용</td></tr>
+              <tr><td><span class="tag warn">중간</span></td><td>인용 오류</td><td>구판 규격 또는 폐기 문서 참조 가능성</td><td>1.20 다른 문서의 인용</td><td>최신 승인판 확인</td></tr>
+              <tr><td><span class="tag info">낮음</span></td><td>표 제목</td><td>표 번호와 제목 누락</td><td>1.15.1 표 번호와 제목</td><td>표 1. 제목 형식 추가</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="impact" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>변경 영향 그래프</h3>
+            <div class="graph">
+              <div class="edge" style="width:145px; left:190px; top:88px; transform:rotate(22deg);"></div>
+              <div class="edge" style="width:145px; left:190px; top:205px; transform:rotate(-24deg);"></div>
+              <div class="edge" style="width:150px; left:375px; top:145px; transform:rotate(0deg);"></div>
+              <div class="edge" style="width:150px; left:375px; top:215px; transform:rotate(18deg);"></div>
+              <div class="node" style="left:65px; top:145px;">4.1 재질 변경</div>
+              <div class="node" style="left:290px; top:70px;">도면 C5</div>
+              <div class="node" style="left:292px; top:220px;">BOM 부품</div>
+              <div class="node" style="left:535px; top:125px;">QAR 재검증</div>
+              <div class="node" style="left:535px; top:255px;">SW 시험절차</div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>영향도 산정</h3>
+            <div class="bars">
+              <div class="bar"><label>기술 요구사항 <span>높음</span></label><div class="track"><div class="fill" style="width:92%"></div></div></div>
+              <div class="bar"><label>도면/좌표 <span>높음</span></label><div class="track"><div class="fill" style="width:87%"></div></div></div>
+              <div class="bar"><label>BOM/부품번호 <span>중간</span></label><div class="track"><div class="fill" style="width:68%"></div></div></div>
+              <div class="bar"><label>QAR/검사 <span>중간</span></label><div class="track"><div class="fill" style="width:73%"></div></div></div>
+              <div class="bar"><label>소프트웨어 기술자료 <span>낮음</span></label><div class="track"><div class="fill" style="width:34%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="qa" class="section">
+        <div class="qa-box">
+          <h3>AI 질의응답</h3>
+          <textarea id="question" rows="5">규격서 개정 시 부품번호를 언제 새로 부여해야 하나요?</textarea>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn primary" id="askBtn">답변 생성</button>
+            <button class="btn" data-question="약어 작성 규칙을 알려줘">약어 규칙</button>
+            <button class="btn" data-question="전산서식 필수 항목을 점검해줘">전산서식 점검</button>
+            <button class="btn" data-question="인용규격 작성 시 주의사항은?">인용규격</button>
+          </div>
+          <div class="qa-answer" id="answer">
+            부품의 형태(form), 기능(function), 조립 및 장착(fit) 특성이 변경될 경우 새 부품번호 부여를 검토해야 합니다. 개정으로 특정부품의 물리적·기능적 호환성에 영향이 있으면 새 부품번호와 기존 부품번호의 상호 비교표를 규격에 포함해야 합니다.
+            <br><br><strong>근거:</strong> 제1장 5.3 기타 사항, 제2장 4.1.4 부품번호 변경
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const sections = {
+      search: ["통합검색", "규격번호, 조항번호, 도면번호, ICS 코드, 부품번호, 약어를 한 번에 검색합니다."],
+      spec: ["규격서 상세조회", "장/절/항 트리와 전산서식 항목을 조항 단위로 탐색합니다."],
+      standard: ["표준서 조회", "KDS STD 번호, 준용 조항, ICS 코드와 작성기관을 확인합니다."],
+      drawing: ["도면 조회", "도면번호, 좌표, 부품번호, 규격 조항의 연결을 추적합니다."],
+      bom: ["BOM 조회", "부품 계층과 부품번호 유일성, 형상정보 완전성을 검증합니다."],
+      qar: ["QAR 조회", "품질보증 요구사항과 규격 조항, 시험항목을 연결합니다."],
+      sw: ["소프트웨어 기술자료 조회", "SW 요구사항, 시험절차, 형상항목을 규격과 연결합니다."],
+      revision: ["개정 이력 비교", "개정 전후 차이와 부품번호·문단번호 영향도를 비교합니다."],
+      validation: ["작성 오류 검출", "작성 지침 위반, 필수항목 누락, 약어·인용 오류를 검출합니다."],
+      impact: ["영향도 분석", "규격 변경이 도면, BOM, QAR, SW 기술자료에 미치는 영향을 분석합니다."],
+      qa: ["AI 질의응답", "근거 조항을 기반으로 작성 지침과 검증 결과를 답변합니다."]
+    };
+
+    const rows = [
+      ["규격서", "KDS 4005-1005", "발전기, 이동식", "규격서 정보 A~U와 개정내역 A~J 검증 대상", "0.95", "높음"],
+      ["작성지침", "제2장 1.9.3", "약어", "최초 사용 시 한글명과 전체 단어, 약어를 함께 기입", "0.91", "중간"],
+      ["작성지침", "제2장 1.20", "다른 문서의 인용", "인용문서는 최신 승인판을 적용하고 번호 일부 인용을 지양", "0.89", "높음"],
+      ["도면", "도번 30000101", "재질 변경 좌표 C5", "변경내역 F항과 도면 좌표를 연결해 추적", "0.86", "높음"],
+      ["BOM", "A80001001", "부품관리번호 확인", "업체부품번호 또는 부품관리번호 중 하나는 필수", "0.84", "중간"],
+      ["표준서", "KDS STD-0000", "표준 항목 작성 기준", "표준서는 규격서 작성법 1.7~1.21을 준용", "0.82", "중간"]
+    ];
+
+    const clauseData = {
+      "총칙": {
+        path: "제1장 총칙 > 3. 분류",
+        title: "국방규격·표준서 분류",
+        body: "국방규격은 정식규격, 임시규격, 기타 기술문서로 분류되며 기타 기술문서에는 도면, 품질보증요구서(QAR), 부품/BOM 목록, 소프트웨어 기술문서 등이 포함됩니다.",
+        meta: ["문서구분: 작성지침", "검색 중요도: 높음", "연관 문서: 도면, QAR, BOM, SW", "개정 영향도: 중간"]
+      },
+      "작성일반": {
+        path: "제2장 규격서 작성법 > 1. 규격서 작성 일반 사항",
+        title: "규격서 작성 일반 사항",
+        body: "규격서는 목차, 도표, 번호, 표제어, 주석 등을 포함하며, 동일 또는 유사 제품에 적용 가능하도록 명확하고 경쟁을 유도하는 방향으로 작성되어야 합니다.",
+        meta: ["문서구분: 규격서", "작성 대상: 작성기관", "입력 항목 여부: 아니오", "참조 관계: 부록 B/C"]
+      },
+      "약어": {
+        path: "제2장 규격서 작성법 > 1.9.3 약어",
+        title: "약어",
+        body: "문장 중 최초로 약어를 사용할 때는 한글명을 우선 기입하고 괄호 안에 전체 단어와 약어를 함께 기입합니다. 규격서 6장에는 약어 리스트를 포함합니다.",
+        meta: ["키워드: 약어, ASME Y14.38a", "검색 중요도: 높음", "오류 유형: 최초정의 누락", "개정 영향도: 낮음"]
+      },
+      "인용": {
+        path: "제2장 규격서 작성법 > 1.20 다른 문서의 인용",
+        title: "다른 문서의 인용",
+        body: "인용문서는 사용 승인된 최신판이어야 하며, 필요한 경우를 제외하고 개정차수나 관리기관을 명시하지 않습니다. 저작권 또는 산업재산권 포함 문서는 사전 동의 없이 참조할 수 없습니다.",
+        meta: ["키워드: 인용규격, 최신판", "참조 관계: KS, MIL, ASME", "검색 중요도: 높음", "개정 영향도: 높음"]
+      },
+      "번호": {
+        path: "제2장 규격서 작성법 > 2. 규격번호 및 군급분류번호",
+        title: "규격번호 부여",
+        body: "KDS는 정식규격, KDC는 임시규격을 의미합니다. 임시규격부호는 T로 표시하며 일련번호는 군급분류별 누적 번호체계를 따릅니다.",
+        meta: ["키워드: KDS, KDC, 군급분류", "입력 항목 여부: 예", "검색 중요도: 높음", "개정 영향도: 중간"]
+      },
+      "전산": {
+        path: "제2장 규격서 작성법 > 6. 전산서식의 작성",
+        title: "전산서식의 작성",
+        body: "규격서 정보는 A~U항으로 등록하며 업체부품번호 또는 부품관리번호 중 하나는 반드시 입력해야 합니다. ICS 코드, 적용장비, 작성기관, 공개등급, 비공개 사유도 관리 대상입니다.",
+        meta: ["입력 항목 여부: 예", "필수 검증: A/B, M, T/U", "연관 문서: 국방표준종합정보시스템", "개정 영향도: 높음"]
+      }
+    };
+
+    function renderRows(filter = "") {
+      const body = document.getElementById("resultRows");
+      const keyword = filter.trim().toLowerCase();
+      body.innerHTML = rows
+        .filter(row => row.join(" ").toLowerCase().includes(keyword) || keyword === "")
+        .map(row => {
+          const impactClass = row[5] === "높음" ? "danger" : row[5] === "중간" ? "warn" : "";
+          return `<tr>
+            <td><span class="tag steel">${row[0]}</span></td>
+            <td>${row[1]}</td>
+            <td>${row[2]}</td>
+            <td>${row[3]}</td>
+            <td>${row[4]}</td>
+            <td><span class="tag ${impactClass}">${row[5]}</span></td>
+          </tr>`;
+        }).join("");
+    }
+
+    function showClause(key) {
+      const data = clauseData[key] || clauseData["총칙"];
+      document.getElementById("clauseViewer").innerHTML = `
+        <div class="clause-path">${data.path}</div>
+        <h3>${data.title}</h3>
+        <p>${data.body}</p>
+        <div class="meta-list">
+          ${data.meta.map(item => `<div>${item}</div>`).join("")}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.section;
+        document.querySelectorAll(".nav-btn").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(target).classList.add("active");
+        document.getElementById("page-title").textContent = sections[target][0];
+        document.getElementById("page-subtitle").textContent = sections[target][1];
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".clause-tree button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".clause-tree button").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        showClause(btn.dataset.clause);
+      });
+    });
+
+    document.querySelectorAll("[data-question]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("question").value = btn.dataset.question;
+      });
+    });
+
+    document.getElementById("askBtn").addEventListener("click", () => {
+      const question = document.getElementById("question").value;
+      document.getElementById("answer").innerHTML = `
+        <strong>질문:</strong> ${question}<br><br>
+        관련 조항을 검색한 결과, 작성 지침의 원칙과 전산서식 필수 입력 항목을 함께 확인해야 합니다.
+        번호·기관·ICS·공개등급 같은 구조화 필드는 정확 검색으로 확인하고, 작성 규칙이나 유사 조항은 Vector 검색으로 보강합니다.
+        <br><br><strong>근거:</strong> 제2장 6 전산서식의 작성, 제2장 1.20 다른 문서의 인용, 제2장 4 규격서 개정 시 요구사항
+      `;
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      renderRows(document.getElementById("globalSearch").value);
+    });
+
+    document.getElementById("globalSearch").addEventListener("keydown", event => {
+      if (event.key === "Enter") renderRows(event.currentTarget.value);
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.getElementById("globalSearch").value = chip.textContent;
+        renderRows(chip.textContent);
+      });
+    });
+
+    document.getElementById("runAiBtn").addEventListener("click", () => {
+      alert("AI 분석 샘플: 조항 연결 18건, 작성 오류 4건, 개정 영향 후보 7건을 탐지했습니다.");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      alert("현재 화면의 표와 분석 결과를 CSV/PDF로 내보내는 버튼입니다.");
+    });
+
+    renderRows();
+    showClause("총칙");
+  </script>
+</body>
+</html>
